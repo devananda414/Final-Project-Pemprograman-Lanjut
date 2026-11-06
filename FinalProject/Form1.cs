@@ -12,12 +12,6 @@ namespace FinalProject
         private const int TarifMotor = 2000;
         private const int TarifMobil = 5000;
 
-        private class DataParkir
-        {
-            public string Petugas, NoTiket, Plat, Tanggal, CheckIn, CheckOut, Jenis;
-            public int Total;
-        }
-
         private List<DataParkir> daftarParkir = new List<DataParkir>();
         private DataGridView dgvParkir;
 
@@ -41,6 +35,37 @@ namespace FinalProject
             txtTotal.ReadOnly = true;
             txtTanggal.ReadOnly = true;
             BuatTabelExcel();
+            MuatDariDatabase();
+        }
+
+        private void MuatDariDatabase()
+        {
+            try
+            {
+                ParkirDb.Init();
+                daftarParkir = ParkirDb.Muat();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal membuka database: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            dgvParkir.Rows.Clear();
+            for (int i = 0; i < daftarParkir.Count; i++)
+            {
+                DataParkir d = daftarParkir[i];
+                dgvParkir.Rows.Add(
+                    i + 1,
+                    d.Petugas,
+                    d.NoTiket,
+                    d.Plat,
+                    d.Tanggal,
+                    d.CheckIn,
+                    d.CheckOut,
+                    d.Jenis,
+                    "Rp " + d.Total.ToString("N0")
+                );
+            }
         }
 
         private void BuatTabelExcel()
@@ -194,6 +219,16 @@ namespace FinalProject
                 Jenis = jenis,
                 Total = nominal
             };
+            try
+            {
+                ParkirDb.Simpan(d);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal menyimpan ke database: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             daftarParkir.Add(d);
 
             dgvParkir.Rows.Add(

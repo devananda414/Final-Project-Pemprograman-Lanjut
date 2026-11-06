@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Native SQLite DLLs needed to run the app
+!FinalProject/lib/x64/
+!FinalProject/lib/x64/*
+!FinalProject/lib/x86/
+!FinalProject/lib/x86/*
