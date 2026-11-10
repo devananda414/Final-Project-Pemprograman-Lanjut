@@ -14,6 +14,7 @@ namespace FinalProject
 
         private List<DataParkir> daftarParkir = new List<DataParkir>();
         private DataGridView dgvParkir;
+        private int barisCetak;
 
         public Form1()
         {
@@ -186,10 +187,11 @@ namespace FinalProject
         private void btnSimpan_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtPetugas.Text) ||
+                string.IsNullOrWhiteSpace(txtNoTiket.Text) ||
                 string.IsNullOrWhiteSpace(txtPlat.Text) ||
                 string.IsNullOrWhiteSpace(txtCheckOut.Text))
             {
-                MessageBox.Show("Petugas, Plat Nomor, dan Check Out harus diisi!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Petugas, No Tiket, Plat Nomor, dan Check Out harus diisi!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -260,6 +262,8 @@ namespace FinalProject
                 return;
             }
 
+            barisCetak = 0;
+
             PrintDocument pd = new PrintDocument();
             pd.PrintPage += Pd_PrintPage;
 
@@ -313,11 +317,12 @@ namespace FinalProject
             }
             y += h;
 
-            int no = 1;
-            int grandTotal = 0;
+            int no = barisCetak + 1;
+            float batasBawah = e.PageBounds.Height - 60;
 
-            foreach (var item in daftarParkir)
+            while (barisCetak < daftarParkir.Count && y + h <= batasBawah)
             {
+                var item = daftarParkir[barisCetak];
                 curX = startX;
                 string[] row = { no.ToString(), item.Petugas, item.NoTiket, item.Plat, item.Tanggal, item.CheckIn, item.CheckOut, item.Jenis, "Rp " + item.Total.ToString("N0") };
 
@@ -329,24 +334,32 @@ namespace FinalProject
                     curX += widths[i];
                 }
 
-                grandTotal += item.Total;
+                barisCetak++;
                 no++;
                 y += h;
             }
 
-            int wTotalLabel = totalTableWidth - widths[widths.Length - 1];
+            e.HasMorePages = barisCetak < daftarParkir.Count;
 
-            RectangleF rLbl = new RectangleF(startX, y, wTotalLabel, h);
-            g.FillRectangle(bHead, rLbl);
-            g.DrawRectangle(pen, startX, y, wTotalLabel, h);
-            g.DrawString("TOTAL PENDAPATAN", fHead, Brushes.Black, rLbl, sfC);
+            if (!e.HasMorePages)
+            {
+                int grandTotal = 0;
+                foreach (var item in daftarParkir) grandTotal += item.Total;
 
-            float xNom = startX + wTotalLabel;
-            int wNom = widths[widths.Length - 1];
-            RectangleF rVal = new RectangleF(xNom, y, wNom, h);
-            g.FillRectangle(bHead, rVal);
-            g.DrawRectangle(pen, xNom, y, wNom, h);
-            g.DrawString("Rp " + grandTotal.ToString("N0"), fHead, Brushes.Black, rVal, sfC);
+                int wTotalLabel = totalTableWidth - widths[widths.Length - 1];
+
+                RectangleF rLbl = new RectangleF(startX, y, wTotalLabel, h);
+                g.FillRectangle(bHead, rLbl);
+                g.DrawRectangle(pen, startX, y, wTotalLabel, h);
+                g.DrawString("TOTAL PENDAPATAN", fHead, Brushes.Black, rLbl, sfC);
+
+                float xNom = startX + wTotalLabel;
+                int wNom = widths[widths.Length - 1];
+                RectangleF rVal = new RectangleF(xNom, y, wNom, h);
+                g.FillRectangle(bHead, rVal);
+                g.DrawRectangle(pen, xNom, y, wNom, h);
+                g.DrawString("Rp " + grandTotal.ToString("N0"), fHead, Brushes.Black, rVal, sfC);
+            }
         }
 
         private void btnKeluar_Click(object sender, EventArgs e)
