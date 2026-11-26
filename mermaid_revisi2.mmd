@@ -1,0 +1,15 @@
+erDiagram
+    %% ERD ParkirPro Desktop - sesuai implementasi kode (ParkirDb.cs + parkir.db)
+    %% Skema aktual: 1 tabel, tanpa kolom foreign key, tanpa relasi antar entitas
+
+    TRANSAKSI {
+        INTEGER Id       PK  "Primary key, AUTOINCREMENT"
+        TEXT    Petugas      "Nama petugas penginput, NOT NULL"
+        TEXT    NoTiket      "Format TKT + yyMMddHHmmss, NOT NULL"
+        TEXT    Plat         "Plat nomor uppercase, NOT NULL"
+        TEXT    Tanggal      "Format dd/MM/yyyy, NOT NULL"
+        TEXT    CheckIn      "Format HH:mm, NOT NULL"
+        TEXT    CheckOut     "Format HH:mm, NOT NULL"
+        TEXT    Jenis        "Motor atau Mobil, NOT NULL"
+        INTEGER Total        "Total biaya Rupiah, NOT NULL"
+    }

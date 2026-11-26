@@ -51,18 +51,44 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Form1.cs">
+    <Compile Include="Models.cs" />
+    <Compile Include="ParkirDb.cs" />
+    <Compile Include="UI.cs" />
+    <Compile Include="ListFormBase.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
+    <Compile Include="EntriFormBase.cs">
+      <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ParkirDb.cs" />
+    <Compile Include="FormMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormListPetugas.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormEntriPetugas.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormListJenis.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormEntriJenis.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormListKendaraan.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormEntriKendaraan.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormListTransaksi.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormEntriTransaksi.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="Form1.resx">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

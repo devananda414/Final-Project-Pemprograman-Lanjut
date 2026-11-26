@@ -366,3 +366,6 @@ FodyWeavers.xsd
 !FinalProject/lib/x64/*
 !FinalProject/lib/x86/
 !FinalProject/lib/x86/*
+
+# Arsip zip lokal (riwayat sudah ada di git)
+_backup/
