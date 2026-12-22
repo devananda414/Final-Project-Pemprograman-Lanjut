@@ -41,7 +41,7 @@ namespace FinalProject
             txtCheckOut = UI.Kotak(0, 0, 254);
             txtTotal = UI.Kotak(0, 0, 254);
             txtTotal.ReadOnly = true;
-            txtTotal.BackColor = Color.WhiteSmoke;
+            txtTotal.BackColor = UI.Latar;
             txtTotal.TextAlign = HorizontalAlignment.Right;
 
             lblStatus = UI.Teks("Status: Parkir", 170, 348);
@@ -72,7 +72,7 @@ namespace FinalProject
             {
                 txtNoTiket.Text = data.NoTiket;
                 txtNoTiket.ReadOnly = true;
-                txtNoTiket.BackColor = Color.WhiteSmoke;
+                txtNoTiket.BackColor = UI.Latar;
                 cbPlat.Enabled = false;
                 cbPetugas.Enabled = false;
                 DateTime tgl;
@@ -81,7 +81,7 @@ namespace FinalProject
                 dtpTanggal.Enabled = false;
                 txtCheckIn.Text = data.CheckIn;
                 txtCheckIn.ReadOnly = true;
-                txtCheckIn.BackColor = Color.WhiteSmoke;
+                txtCheckIn.BackColor = UI.Latar;
                 txtCheckOut.Text = string.IsNullOrEmpty(data.CheckOut) ? DateTime.Now.ToString("HH:mm") : data.CheckOut;
                 lblStatus.Text = "Status: " + data.Status;
             }
@@ -89,7 +89,7 @@ namespace FinalProject
             {
                 txtNoTiket.Text = "TKT" + DateTime.Now.ToString("yyMMddHHmmss");
                 txtNoTiket.ReadOnly = true;
-                txtNoTiket.BackColor = Color.WhiteSmoke;
+                txtNoTiket.BackColor = UI.Latar;
                 txtCheckIn.Text = DateTime.Now.ToString("HH:mm");
                 dtpTanggal.Value = DateTime.Now;
                 txtTotal.Text = "0";

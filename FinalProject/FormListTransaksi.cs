@@ -111,7 +111,7 @@ namespace FinalProject
             using (Font fHead = new Font("Segoe UI", 9, FontStyle.Bold))
             using (Font fIsi = new Font("Segoe UI", 9, FontStyle.Regular))
             using (Pen pen = new Pen(Color.Black, 1))
-            using (Brush bHead = new SolidBrush(Color.FromArgb(225, 230, 235)))
+            using (Brush bHead = new SolidBrush(UI.HeaderGrid))
             using (StringFormat sfC = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
             {
                 string[] headers = { "No", "Petugas", "No Tiket", "Plat Nomor", "Tanggal", "In", "Out", "Jenis", "Total Biaya" };

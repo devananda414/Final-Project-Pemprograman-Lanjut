@@ -47,7 +47,7 @@ namespace FinalProject
             {
                 txtPlat.Text = data.Plat;
                 txtPlat.ReadOnly = true;
-                txtPlat.BackColor = Color.WhiteSmoke;
+                txtPlat.BackColor = UI.Latar;
                 txtMerk.Text = data.Merk;
                 txtWarna.Text = data.Warna;
                 cbMember.Text = data.StatusMember;

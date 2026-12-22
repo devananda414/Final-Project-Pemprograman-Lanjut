@@ -18,42 +18,64 @@ namespace FinalProject
             Panel header = new Panel();
             header.Dock = DockStyle.Top;
             header.Height = 92;
-            header.BackColor = Color.FromArgb(44, 62, 80);
+            header.BackColor = Color.White;
+
+            Panel garisHeader = new Panel();
+            garisHeader.Dock = DockStyle.Bottom;
+            garisHeader.Height = 1;
+            garisHeader.BackColor = UI.Garis;
 
             Label lblJudul = new Label();
             lblJudul.Text = "ParkirPro Desktop";
             lblJudul.Font = UI.Huruf(19f, true);
-            lblJudul.ForeColor = Color.White;
+            lblJudul.ForeColor = UI.Tinta;
             lblJudul.AutoSize = true;
             lblJudul.Location = new Point(24, 20);
 
             Label lblSub = new Label();
             lblSub.Text = "Sistem Informasi Manajemen Parkir Terpadu - C# Windows Forms + SQLite";
             lblSub.Font = UI.Huruf(9.5f, false);
-            lblSub.ForeColor = Color.FromArgb(200, 210, 220);
+            lblSub.ForeColor = UI.TeksRedup;
             lblSub.AutoSize = true;
             lblSub.Location = new Point(26, 56);
 
             header.Controls.Add(lblJudul);
             header.Controls.Add(lblSub);
+            header.Controls.Add(garisHeader);
 
             Panel nav = new Panel();
             nav.Location = new Point(0, 92);
             nav.Size = new Size(288, 468);
             nav.BackColor = Color.White;
 
+            Panel garisNav = new Panel();
+            garisNav.Location = new Point(287, 0);
+            garisNav.Size = new Size(1, 468);
+            garisNav.BackColor = UI.Garis;
+
             Label lblNav = UI.Sub("MENU DATA", 24, 20);
 
-            Button btnPetugas = UI.Tombol("1. Data Petugas", Color.FromArgb(44, 62, 80), 24, 52, 240);
+            Button btnPetugas = UI.Tombol("Data Petugas", GayaTombol.Garis, 24, 52, 240);
             btnPetugas.Height = 44;
-            Button btnJenis = UI.Tombol("2. Data Jenis & Tarif", Color.FromArgb(44, 62, 80), 24, 108, 240);
+            btnPetugas.TextAlign = ContentAlignment.MiddleLeft;
+            btnPetugas.Padding = new Padding(12, 0, 0, 0);
+            Button btnJenis = UI.Tombol("Data Jenis & Tarif", GayaTombol.Garis, 24, 108, 240);
             btnJenis.Height = 44;
-            Button btnKendaraan = UI.Tombol("3. Data Kendaraan", Color.FromArgb(44, 62, 80), 24, 164, 240);
+            btnJenis.TextAlign = ContentAlignment.MiddleLeft;
+            btnJenis.Padding = new Padding(12, 0, 0, 0);
+            Button btnKendaraan = UI.Tombol("Data Kendaraan", GayaTombol.Garis, 24, 164, 240);
             btnKendaraan.Height = 44;
-            Button btnTransaksi = UI.Tombol("4. Transaksi Parkir", Color.FromArgb(44, 62, 80), 24, 220, 240);
+            btnKendaraan.TextAlign = ContentAlignment.MiddleLeft;
+            btnKendaraan.Padding = new Padding(12, 0, 0, 0);
+            Button btnTransaksi = UI.Tombol("Transaksi Parkir", GayaTombol.Garis, 24, 220, 240);
             btnTransaksi.Height = 44;
-            Button btnKeluar = UI.Tombol("Keluar Aplikasi", UI.Merah, 24, 400, 240);
+            btnTransaksi.TextAlign = ContentAlignment.MiddleLeft;
+            btnTransaksi.Padding = new Padding(12, 0, 0, 0);
+            Button btnKeluar = UI.Tombol("Keluar Aplikasi", GayaTombol.Polos, 24, 400, 240);
             btnKeluar.Height = 44;
+            btnKeluar.BackColor = Color.White;
+            btnKeluar.TextAlign = ContentAlignment.MiddleLeft;
+            btnKeluar.Padding = new Padding(12, 0, 0, 0);
 
             nav.Controls.Add(lblNav);
             nav.Controls.Add(btnPetugas);
@@ -61,6 +83,7 @@ namespace FinalProject
             nav.Controls.Add(btnKendaraan);
             nav.Controls.Add(btnTransaksi);
             nav.Controls.Add(btnKeluar);
+            nav.Controls.Add(garisNav);
 
             Panel isi = new Panel();
             isi.Location = new Point(288, 92);
@@ -68,47 +91,56 @@ namespace FinalProject
             isi.BackColor = UI.Latar;
 
             Label lblStat = UI.Judul("Statistik Data", 32, 24);
-            Label lblStatSub = UI.Sub("Jumlah record tersimpan di database parkir.db", 32, 56);
+            Label lblStatSub = UI.Sub("Jumlah record per tabel pada parkir.db", 32, 56);
 
             isi.Controls.Add(lblStat);
             isi.Controls.Add(lblStatSub);
 
+            Panel strip = new Panel();
+            strip.Location = new Point(32, 98);
+            strip.Size = new Size(548, 112);
+            strip.BackColor = Color.White;
+
             string[] judulKartu = { "Petugas", "Jenis & Tarif", "Kendaraan", "Transaksi" };
-            int[] posX = { 32, 322 };
-            int[] posY = { 98, 218 };
 
             for (int i = 0; i < 4; i++)
             {
-                Panel kartu = new Panel();
-                kartu.Size = new Size(258, 100);
-                kartu.Location = new Point(posX[i % 2], posY[i / 2]);
-                kartu.BackColor = Color.White;
-                kartu.BorderStyle = BorderStyle.FixedSingle;
+                int kolomX = i * 137;
 
                 Label lblAngka = new Label();
                 lblAngka.Text = "0";
-                lblAngka.Font = UI.Huruf(26f, true);
-                lblAngka.ForeColor = Color.FromArgb(44, 62, 80);
+                lblAngka.Font = UI.Huruf(24f, true);
+                lblAngka.ForeColor = UI.Tinta;
                 lblAngka.AutoSize = true;
-                lblAngka.Location = new Point(20, 14);
+                lblAngka.Location = new Point(kolomX + 16, 22);
 
                 Label lblNama = new Label();
                 lblNama.Text = judulKartu[i];
                 lblNama.Font = UI.Huruf(9.5f, false);
                 lblNama.ForeColor = UI.TeksRedup;
                 lblNama.AutoSize = true;
-                lblNama.Location = new Point(22, 66);
+                lblNama.Location = new Point(kolomX + 17, 68);
 
-                kartu.Controls.Add(lblAngka);
-                kartu.Controls.Add(lblNama);
-                isi.Controls.Add(kartu);
+                strip.Controls.Add(lblAngka);
+                strip.Controls.Add(lblNama);
                 angka[i] = lblAngka;
+
+                if (i > 0)
+                {
+                    Panel pemisah = new Panel();
+                    pemisah.Location = new Point(kolomX, 18);
+                    pemisah.Size = new Size(1, 76);
+                    pemisah.BackColor = UI.Garis;
+                    strip.Controls.Add(pemisah);
+                }
             }
 
-            lblKeteranganDb = UI.Sub("Database: " + Path.Combine(Application.StartupPath, "parkir.db"), 32, 340);
+            isi.Controls.Add(strip);
+
+            lblKeteranganDb = UI.Sub("Database: " + Path.Combine(Application.StartupPath, "parkir.db"), 32, 240);
             isi.Controls.Add(lblKeteranganDb);
 
-            Button btnRefresh = UI.Tombol("Muat Ulang Statistik", UI.BiruCerah, 32, 378, 180);
+            Button btnRefresh = UI.Tombol("Muat Ulang Statistik", GayaTombol.Garis, 32, 272, 180);
             btnRefresh.Click += delegate { MuatStatistik(); };
             isi.Controls.Add(btnRefresh);
 

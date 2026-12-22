@@ -14,8 +14,8 @@ namespace FinalProject
             ModeUbah = modeUbah;
             UI.AturForm(this, judul, 460, tinggi, true);
 
-            btnBatal = UI.Tombol("Batal", UI.Merah, 224, tinggi - 52, 100);
-            btnSimpan = UI.Tombol("Simpan", UI.Hijau, 336, tinggi - 52, 100);
+            btnBatal = UI.Tombol("Batal", GayaTombol.Garis, 224, tinggi - 52, 100);
+            btnSimpan = UI.Tombol("Simpan", GayaTombol.Utama, 336, tinggi - 52, 100);
             btnBatal.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             btnSimpan.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
 

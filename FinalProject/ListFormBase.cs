@@ -34,17 +34,17 @@ namespace FinalProject
             grid.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
             UI.AturGrid(grid);
 
-            btnTambah = UI.Tombol("Tambah", UI.Hijau, 24, 456, 100);
-            btnUbah = UI.Tombol("Ubah", UI.Biru, 136, 456, 100);
-            btnHapus = UI.Tombol("Hapus", UI.Merah, 248, 456, 100);
-            btnKeluar = UI.Tombol("Keluar", UI.Abu, 716, 456, 100);
+            btnTambah = UI.Tombol("Tambah", GayaTombol.Utama, 24, 456, 100);
+            btnUbah = UI.Tombol("Ubah", GayaTombol.Garis, 136, 456, 100);
+            btnHapus = UI.Tombol("Hapus", GayaTombol.Garis, 248, 456, 100);
+            btnKeluar = UI.Tombol("Keluar", GayaTombol.Garis, 716, 456, 100);
             btnKeluar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
             UI.Pasang(this, lblJudul, lblSub, lblCari, txtCari, lblPetunjuk, lblJumlah, grid, btnTambah, btnUbah, btnHapus, btnKeluar);
 
             if (adaCetak)
             {
-                Button btnCetak = UI.Tombol("Cetak", UI.BiruCerah, 360, 456, 100);
+                Button btnCetak = UI.Tombol("Cetak", GayaTombol.Garis, 360, 456, 100);
                 btnCetak.Click += delegate { try { Cetak(); } catch (Exception ex) { UI.Galat(ex.Message); } };
                 this.Controls.Add(btnCetak);
             }
@@ -71,20 +71,14 @@ namespace FinalProject
                 if (txtCari.Text == contohCari) return;
                 MuatData();
             };
-            txtCari.Click += delegate
+            // Placeholder dibersihkan saat user mengetik, bukan saat fokus: form
+            // membuka dengan txtCari sudah fokus sehingga placeholder langsung hilang.
+            txtCari.KeyPress += delegate
             {
                 if (txtCari.Text == contohCari)
                 {
                     txtCari.Text = "";
-                    txtCari.ForeColor = Color.Black;
-                }
-            };
-            txtCari.Enter += delegate
-            {
-                if (txtCari.Text == contohCari)
-                {
-                    txtCari.Text = "";
-                    txtCari.ForeColor = Color.Black;
+                    txtCari.ForeColor = UI.Tinta;
                 }
             };
             txtCari.KeyDown += delegate(object s, KeyEventArgs e)
@@ -97,7 +91,7 @@ namespace FinalProject
                 if (kunci != null) BukaEntri(kunci);
             };
 
-            this.Shown += delegate { MuatData(); };
+            this.Shown += delegate { MuatData(); FokusKeGrid(); };
             this.Activated += delegate { if (Visible) MuatData(); };
         }
 
@@ -105,6 +99,13 @@ namespace FinalProject
         protected abstract void BukaEntri(string kunci);
         protected abstract void HapusData(string kunci);
         protected virtual void Cetak() { }
+
+        // Deselect placeholder text after form loads so grid gets visual focus,
+        // and search box shows no blue highlight on startup.
+        private void FokusKeGrid()
+        {
+            this.ActiveControl = grid;
+        }
 
         protected string KataKunci()
         {

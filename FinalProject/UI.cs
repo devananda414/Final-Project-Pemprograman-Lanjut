@@ -4,17 +4,22 @@ using System.Windows.Forms;
 
 namespace FinalProject
 {
+    internal enum GayaTombol
+    {
+        Utama,  // isian hitam
+        Garis,  // putih, garis pinggir
+        Polos   // tanpa bingkai, teks redup
+    }
+
     internal static class UI
     {
-        public static readonly Color Latar = Color.FromArgb(244, 245, 247);
+        public static readonly Color Latar = Color.FromArgb(245, 245, 245);
         public static readonly Color Putih = Color.White;
-        public static readonly Color Hijau = Color.FromArgb(39, 174, 96);
-        public static readonly Color Biru = Color.FromArgb(41, 128, 185);
-        public static readonly Color Merah = Color.FromArgb(192, 57, 43);
-        public static readonly Color BiruCerah = Color.FromArgb(52, 152, 219);
-        public static readonly Color Abu = Color.FromArgb(127, 140, 141);
-        public static readonly Color HeaderGrid = Color.FromArgb(225, 230, 235);
-        public static readonly Color TeksRedup = Color.FromArgb(90, 99, 106);
+        public static readonly Color Tinta = Color.FromArgb(29, 29, 31);
+        public static readonly Color TeksRedup = Color.FromArgb(107, 107, 107);
+        public static readonly Color Garis = Color.FromArgb(217, 217, 217);
+        public static readonly Color HeaderGrid = Color.FromArgb(239, 239, 239);
+        public static readonly Color Seleksi = Color.FromArgb(230, 230, 230);
 
         public static Font Huruf(float ukuran, bool tebal)
         {
@@ -38,7 +43,7 @@ namespace FinalProject
             Label l = new Label();
             l.Text = teks;
             l.Font = Huruf(15f, true);
-            l.ForeColor = Color.FromArgb(44, 62, 80);
+            l.ForeColor = Tinta;
             l.AutoSize = true;
             l.UseMnemonic = false;
             l.Location = new Point(x, y);
@@ -62,7 +67,7 @@ namespace FinalProject
             Label l = new Label();
             l.Text = teks;
             l.Font = Huruf(9f, false);
-            l.ForeColor = Color.FromArgb(44, 62, 80);
+            l.ForeColor = Tinta;
             l.AutoSize = true;
             l.UseMnemonic = false;
             l.Location = new Point(x, y);
@@ -102,20 +107,36 @@ namespace FinalProject
             return n;
         }
 
-        public static Button Tombol(string teks, Color warna, int x, int y, int lebar)
+        public static Button Tombol(string teks, GayaTombol gaya, int x, int y, int lebar)
         {
             Button b = new Button();
             b.Text = teks;
             b.Location = new Point(x, y);
             b.Size = new Size(lebar, 32);
-            b.BackColor = warna;
-            b.ForeColor = Color.White;
             b.FlatStyle = FlatStyle.Flat;
-            b.FlatAppearance.BorderSize = 0;
-            b.Font = Huruf(9f, true);
+            b.Font = Huruf(9f, gaya != GayaTombol.Polos);
             b.Cursor = Cursors.Hand;
             b.UseVisualStyleBackColor = false;
             b.UseMnemonic = false;
+            switch (gaya)
+            {
+                case GayaTombol.Utama:
+                    b.BackColor = Tinta;
+                    b.ForeColor = Color.White;
+                    b.FlatAppearance.BorderSize = 0;
+                    break;
+                case GayaTombol.Garis:
+                    b.BackColor = Putih;
+                    b.ForeColor = Tinta;
+                    b.FlatAppearance.BorderSize = 1;
+                    b.FlatAppearance.BorderColor = Tinta;
+                    break;
+                default:
+                    b.BackColor = Latar;
+                    b.ForeColor = TeksRedup;
+                    b.FlatAppearance.BorderSize = 0;
+                    break;
+            }
             return b;
         }
 
@@ -123,7 +144,7 @@ namespace FinalProject
         {
             g.BackgroundColor = Putih;
             g.BorderStyle = BorderStyle.FixedSingle;
-            g.GridColor = Color.FromArgb(220, 224, 228);
+            g.GridColor = Garis;
             g.AllowUserToAddRows = false;
             g.AllowUserToDeleteRows = false;
             g.AllowUserToResizeRows = false;
@@ -141,7 +162,7 @@ namespace FinalProject
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             g.DefaultCellStyle.Font = Huruf(9f, false);
             g.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 228, 247);
+            g.DefaultCellStyle.SelectionBackColor = Seleksi;
             g.DefaultCellStyle.SelectionForeColor = Color.Black;
             g.RowTemplate.Height = 26;
         }

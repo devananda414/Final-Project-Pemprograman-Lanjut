@@ -37,7 +37,7 @@ namespace FinalProject
             {
                 txtKode.Text = data.Kode;
                 txtKode.ReadOnly = true;
-                txtKode.BackColor = Color.WhiteSmoke;
+                txtKode.BackColor = UI.Latar;
                 txtNama.Text = data.Nama;
                 cbShift.Text = data.Shift;
                 cbStatus.Text = data.Status;
