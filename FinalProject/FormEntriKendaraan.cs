@@ -13,6 +13,8 @@ namespace FinalProject
         private readonly TextBox txtWarna;
         private readonly ComboBox cbMember;
         private readonly string lamaKodeJenis;
+        private readonly KendaraanController ctrl = new KendaraanController();
+        private readonly JenisController jenisCtrl = new JenisController();
 
         public FormEntriKendaraan(Kendaraan data)
             : base(data == null ? "Tambah Data Kendaraan" : "Ubah Data Kendaraan", 380, data != null)
@@ -29,7 +31,7 @@ namespace FinalProject
             cbMember.Items.AddRange(new object[] { "Reguler", "Member" });
             cbMember.SelectedIndex = 0;
 
-            DataTable jenis = ParkirDb.JenisTable("");
+            DataTable jenis = jenisCtrl.Daftar("");
             cbJenis.DisplayMember = "Jenis Kendaraan";
             cbJenis.ValueMember = "Kode Jenis";
             cbJenis.DataSource = jenis;
@@ -79,7 +81,7 @@ namespace FinalProject
 
             try
             {
-                ParkirDb.SimpanKendaraan(k, ModeUbah);
+                ctrl.Simpan(k, ModeUbah);
                 Selesai();
             }
             catch (Exception ex)

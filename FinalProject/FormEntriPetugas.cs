@@ -10,6 +10,7 @@ namespace FinalProject
         private readonly TextBox txtNama;
         private readonly ComboBox cbShift;
         private readonly ComboBox cbStatus;
+        private readonly PetugasController ctrl = new PetugasController();
 
         public FormEntriPetugas(Petugas data)
             : base(data == null ? "Tambah Data Petugas" : "Ubah Data Petugas", 320, data != null)
@@ -66,7 +67,7 @@ namespace FinalProject
 
             try
             {
-                ParkirDb.SimpanPetugas(p, ModeUbah);
+                ctrl.Simpan(p, ModeUbah);
                 Selesai();
             }
             catch (Exception ex)

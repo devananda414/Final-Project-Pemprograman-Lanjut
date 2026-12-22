@@ -53,6 +53,7 @@
   <ItemGroup>
     <Compile Include="Models.cs" />
     <Compile Include="ParkirDb.cs" />
+    <Compile Include="Controllers.cs" />
     <Compile Include="UI.cs" />
     <Compile Include="ListFormBase.cs">
       <SubType>Form</SubType>

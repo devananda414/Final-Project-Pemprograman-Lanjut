@@ -17,6 +17,9 @@ namespace FinalProject
         private readonly TextBox txtTotal;
         private readonly Label lblStatus;
         private readonly TransaksiParkir lama;
+        private readonly TransaksiController ctrl = new TransaksiController();
+        private readonly KendaraanController kendaraanCtrl = new KendaraanController();
+        private readonly PetugasController petugasCtrl = new PetugasController();
 
         public FormEntriTransaksi(TransaksiParkir data)
             : base(data == null ? "Tambah Transaksi (Check-In)" : "Ubah Transaksi (Check-Out)", 500, data != null)
@@ -46,12 +49,12 @@ namespace FinalProject
 
             lblStatus = UI.Teks("Status: Parkir", 170, 348);
 
-            DataTable kendaraan = ParkirDb.KendaraanTable("");
+            DataTable kendaraan = kendaraanCtrl.Daftar("");
             cbPlat.DisplayMember = "Plat Nomor";
             cbPlat.ValueMember = "Plat Nomor";
             cbPlat.DataSource = kendaraan;
 
-            DataTable petugas = ParkirDb.PetugasTable("");
+            DataTable petugas = petugasCtrl.Daftar("");
             cbPetugas.DisplayMember = "Nama Petugas";
             cbPetugas.ValueMember = "Kode Petugas";
             cbPetugas.DataSource = petugas;
@@ -87,7 +90,7 @@ namespace FinalProject
             }
             else
             {
-                txtNoTiket.Text = "TKT" + DateTime.Now.ToString("yyMMddHHmmss");
+                txtNoTiket.Text = ctrl.BuatNoTiket();
                 txtNoTiket.ReadOnly = true;
                 txtNoTiket.BackColor = UI.Latar;
                 txtCheckIn.Text = DateTime.Now.ToString("HH:mm");
@@ -119,45 +122,13 @@ namespace FinalProject
 
         private void HitungTotal()
         {
-            DateTime masuk, keluar;
-            CultureInfo ci = CultureInfo.InvariantCulture;
-
-            if (cbPlat.SelectedValue == null)
-            {
-                txtTotal.Text = "0";
-                return;
-            }
+            if (cbPlat.SelectedValue == null) { txtTotal.Text = "0"; return; }
 
             string keluarTeks = txtCheckOut.Text.Trim();
-            if (keluarTeks.Length == 0)
-            {
-                txtTotal.Text = "0";
-                return;
-            }
+            if (keluarTeks.Length == 0) { txtTotal.Text = "0"; return; }
 
-            bool okMasuk = DateTime.TryParseExact(txtCheckIn.Text.Trim(), "HH:mm", ci, DateTimeStyles.None, out masuk);
-            bool okKeluar = DateTime.TryParseExact(keluarTeks, "HH:mm", ci, DateTimeStyles.None, out keluar);
-            if (!okMasuk || !okKeluar)
-            {
-                txtTotal.Text = "";
-                return;
-            }
-
-            TimeSpan durasi = keluar - masuk;
-            if (durasi.TotalMinutes < 0) durasi = durasi.Add(TimeSpan.FromHours(24));
-
-            int jam = (int)Math.Ceiling(durasi.TotalHours);
-            if (jam < 1) jam = 1;
-
-            int tarif = 0;
-            Kendaraan k = ParkirDb.GetKendaraan(Convert.ToString(cbPlat.SelectedValue));
-            if (k != null)
-            {
-                JenisKendaraan j = ParkirDb.GetJenis(k.KodeJenis);
-                if (j != null) tarif = j.TarifPerJam;
-            }
-
-            txtTotal.Text = (jam * tarif).ToString("N0");
+            int total = ctrl.HitungBiaya(Convert.ToString(cbPlat.SelectedValue), txtCheckIn.Text.Trim(), keluarTeks);
+            txtTotal.Text = total < 0 ? "" : total.ToString("N0");
         }
 
         protected override void SimpanData()
@@ -205,7 +176,7 @@ namespace FinalProject
 
             try
             {
-                ParkirDb.SimpanTransaksi(t, ModeUbah);
+                ctrl.Simpan(t, ModeUbah);
                 Selesai();
             }
             catch (Exception ex)

@@ -6,6 +6,8 @@ namespace FinalProject
 {
     internal class FormListJenis : ListFormBase
     {
+        private readonly JenisController ctrl = new JenisController();
+
         public FormListJenis()
             : base("Data Jenis & Tarif", "Master jenis kendaraan, tarif per jam, dan kapasitas slot", "Cari kode atau jenis", false)
         {
@@ -13,12 +15,12 @@ namespace FinalProject
 
         protected override DataTable AmbilData(string kataKunci)
         {
-            return ParkirDb.JenisTable(kataKunci);
+            return ctrl.Daftar(kataKunci);
         }
 
         protected override void BukaEntri(string kunci)
         {
-            JenisKendaraan data = kunci == null ? null : ParkirDb.GetJenis(kunci);
+            JenisKendaraan data = kunci == null ? null : ctrl.Ambil(kunci);
             using (FormEntriJenis f = new FormEntriJenis(data))
             {
                 if (f.ShowDialog(this) == DialogResult.OK) MuatData();
@@ -27,7 +29,7 @@ namespace FinalProject
 
         protected override void HapusData(string kunci)
         {
-            ParkirDb.HapusJenis(kunci);
+            ctrl.Hapus(kunci);
         }
     }
 }

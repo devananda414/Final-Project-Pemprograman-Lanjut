@@ -6,6 +6,8 @@ namespace FinalProject
 {
     internal class FormListKendaraan : ListFormBase
     {
+        private readonly KendaraanController ctrl = new KendaraanController();
+
         public FormListKendaraan()
             : base("Data Kendaraan", "Master kendaraan terdaftar beserta jenis dan status member", "Cari plat atau merk", false)
         {
@@ -13,12 +15,12 @@ namespace FinalProject
 
         protected override DataTable AmbilData(string kataKunci)
         {
-            return ParkirDb.KendaraanTable(kataKunci);
+            return ctrl.Daftar(kataKunci);
         }
 
         protected override void BukaEntri(string kunci)
         {
-            Kendaraan data = kunci == null ? null : ParkirDb.GetKendaraan(kunci);
+            Kendaraan data = kunci == null ? null : ctrl.Ambil(kunci);
             using (FormEntriKendaraan f = new FormEntriKendaraan(data))
             {
                 if (f.ShowDialog(this) == DialogResult.OK) MuatData();
@@ -27,7 +29,7 @@ namespace FinalProject
 
         protected override void HapusData(string kunci)
         {
-            ParkirDb.HapusKendaraan(kunci);
+            ctrl.Hapus(kunci);
         }
     }
 }

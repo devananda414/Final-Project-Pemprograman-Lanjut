@@ -11,6 +11,7 @@ namespace FinalProject
         private readonly NumericUpDown numTarif;
         private readonly NumericUpDown numKapasitas;
         private readonly TextBox txtKeterangan;
+        private readonly JenisController ctrl = new JenisController();
 
         public FormEntriJenis(JenisKendaraan data)
             : base(data == null ? "Tambah Jenis Kendaraan" : "Ubah Jenis Kendaraan", 400, data != null)
@@ -70,7 +71,7 @@ namespace FinalProject
 
             try
             {
-                ParkirDb.SimpanJenis(j, ModeUbah);
+                ctrl.Simpan(j, ModeUbah);
                 Selesai();
             }
             catch (Exception ex)

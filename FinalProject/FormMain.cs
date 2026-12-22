@@ -9,6 +9,7 @@ namespace FinalProject
     {
         private readonly Label[] angka = new Label[4];
         private readonly Label lblKeteranganDb;
+        private readonly DashboardController ctrl = new DashboardController();
 
         public FormMain()
         {
@@ -180,7 +181,7 @@ namespace FinalProject
         {
             try
             {
-                int[] s = ParkirDb.Statistik();
+                int[] s = ctrl.Statistik();
                 for (int i = 0; i < 4; i++) angka[i].Text = s[i].ToString("N0");
                 lblKeteranganDb.Text = "Database: " + Path.Combine(Application.StartupPath, "parkir.db");
             }

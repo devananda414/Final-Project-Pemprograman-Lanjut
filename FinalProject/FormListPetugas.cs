@@ -6,6 +6,8 @@ namespace FinalProject
 {
     internal class FormListPetugas : ListFormBase
     {
+        private readonly PetugasController ctrl = new PetugasController();
+
         public FormListPetugas()
             : base("Data Petugas", "Master petugas parkir - tambah, ubah, dan hapus data", "Cari kode atau nama", false)
         {
@@ -13,12 +15,12 @@ namespace FinalProject
 
         protected override DataTable AmbilData(string kataKunci)
         {
-            return ParkirDb.PetugasTable(kataKunci);
+            return ctrl.Daftar(kataKunci);
         }
 
         protected override void BukaEntri(string kunci)
         {
-            Petugas data = kunci == null ? null : ParkirDb.GetPetugas(kunci);
+            Petugas data = kunci == null ? null : ctrl.Ambil(kunci);
             using (FormEntriPetugas f = new FormEntriPetugas(data))
             {
                 if (f.ShowDialog(this) == DialogResult.OK) MuatData();
@@ -27,7 +29,7 @@ namespace FinalProject
 
         protected override void HapusData(string kunci)
         {
-            ParkirDb.HapusPetugas(kunci);
+            ctrl.Hapus(kunci);
         }
     }
 }

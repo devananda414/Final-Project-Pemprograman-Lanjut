@@ -16,6 +16,7 @@ namespace FinalProject
     {
         private int barisCetak;
         private List<TransaksiParkir> dataCetak;
+        private readonly TransaksiController ctrl = new TransaksiController();
 
         public FormListTransaksi()
             : base("Transaksi Parkir", "Riwayat transaksi parkir - tambah check-in, ubah check-out, cetak laporan", "Cari tiket, plat, atau petugas", true)
@@ -24,12 +25,12 @@ namespace FinalProject
 
         protected override DataTable AmbilData(string kataKunci)
         {
-            return ParkirDb.TransaksiTable(kataKunci);
+            return ctrl.Daftar(kataKunci);
         }
 
         protected override void BukaEntri(string kunci)
         {
-            TransaksiParkir data = kunci == null ? null : ParkirDb.GetTransaksi(kunci);
+            TransaksiParkir data = kunci == null ? null : ctrl.Ambil(kunci);
             using (FormEntriTransaksi f = new FormEntriTransaksi(data))
             {
                 if (f.ShowDialog(this) == DialogResult.OK) MuatData();
@@ -38,12 +39,12 @@ namespace FinalProject
 
         protected override void HapusData(string kunci)
         {
-            ParkirDb.HapusTransaksi(kunci);
+            ctrl.Hapus(kunci);
         }
 
         protected override void Cetak()
         {
-            dataCetak = ParkirDb.DaftarTransaksi();
+            dataCetak = ctrl.DaftarCetak();
             if (dataCetak.Count == 0)
             {
                 UI.Info("Belum ada data transaksi untuk dicetak.");
