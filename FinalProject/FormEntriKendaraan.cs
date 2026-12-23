@@ -15,6 +15,7 @@ namespace FinalProject
         private readonly string lamaKodeJenis;
         private readonly KendaraanController ctrl = new KendaraanController();
         private readonly JenisController jenisCtrl = new JenisController();
+        internal string PlatTersimpan;
 
         public FormEntriKendaraan(Kendaraan data)
             : base(data == null ? "Tambah Data Kendaraan" : "Ubah Data Kendaraan", 380, data != null)
@@ -82,6 +83,7 @@ namespace FinalProject
             try
             {
                 ctrl.Simpan(k, ModeUbah);
+                PlatTersimpan = k.Plat;
                 Selesai();
             }
             catch (Exception ex)

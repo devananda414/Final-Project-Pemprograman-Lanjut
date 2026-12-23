@@ -21,6 +21,7 @@ namespace FinalProject
             catch (Exception ex)
             {
                 MessageBox.Show("Gagal menyiapkan database: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             Application.Run(new FormMain());

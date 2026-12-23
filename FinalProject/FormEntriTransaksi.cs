@@ -98,6 +98,26 @@ namespace FinalProject
                 txtTotal.Text = "0";
             }
 
+            // Fitur merge (1A): tambah kendaraan langsung dari form transaksi,
+            // lalu kendaraan baru otomatis terpilih di dropdown plat.
+            if (!ModeUbah)
+            {
+                Button btnKendaraan = UI.Tombol("Kendaraan Baru", GayaTombol.Garis, 24, 448, 180);
+                btnKendaraan.Click += delegate
+                {
+                    using (FormEntriKendaraan f = new FormEntriKendaraan(null))
+                    {
+                        if (f.ShowDialog(this) == DialogResult.OK)
+                        {
+                            MuatKendaraan();
+                            if (!string.IsNullOrEmpty(f.PlatTersimpan)) cbPlat.SelectedValue = f.PlatTersimpan;
+                            HitungTotal();
+                        }
+                    }
+                };
+                this.Controls.Add(btnKendaraan);
+            }
+
             txtCheckOut.TextChanged += delegate { HitungTotal(); };
             cbPlat.SelectedIndexChanged += delegate { HitungTotal(); };
             HitungTotal();
@@ -120,6 +140,11 @@ namespace FinalProject
             HitungTotal();
         }
 
+        private void MuatKendaraan()
+        {
+            cbPlat.DataSource = kendaraanCtrl.Daftar("");
+        }
+
         private void HitungTotal()
         {
             if (cbPlat.SelectedValue == null) { txtTotal.Text = "0"; return; }
@@ -136,6 +161,14 @@ namespace FinalProject
             if (cbPlat.SelectedValue == null) { UI.Peringatan("Plat nomor wajib dipilih."); cbPlat.Focus(); return; }
             if (cbPetugas.SelectedValue == null) { UI.Peringatan("Petugas wajib dipilih."); cbPetugas.Focus(); return; }
 
+            DateTime jamCek;
+            if (!DateTime.TryParseExact(txtCheckIn.Text.Trim(), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out jamCek))
+            {
+                UI.Peringatan("Format jam check-in harus HH:mm (contoh 08:00).");
+                txtCheckIn.Focus();
+                return;
+            }
+
             TransaksiParkir t = new TransaksiParkir();
             t.NoTiket = txtNoTiket.Text.Trim();
             t.Plat = Convert.ToString(cbPlat.SelectedValue);
@@ -143,7 +176,9 @@ namespace FinalProject
             t.Tanggal = dtpTanggal.Value.ToString("dd/MM/yyyy");
             t.CheckIn = txtCheckIn.Text.Trim();
 
-            if (ModeUbah)
+            // Mode ubah selalu check-out. Mode tambah: bila jam check-out turut diisi,
+            // simpan langsung sebagai transaksi selesai (bukan dibuang jadi Parkir).
+            if (ModeUbah || txtCheckOut.Text.Trim().Length > 0)
             {
                 if (txtCheckOut.Text.Trim().Length == 0)
                 {

@@ -57,6 +57,8 @@ namespace FinalProject
         // ============================================================
         public static void Init()
         {
+            // Seed hanya untuk database baru; data yang dihapus pengguna tidak diisi ulang.
+            bool baru = !File.Exists(DbPath);
             using (SQLiteConnection conn = Buka())
             {
                 using (SQLiteCommand c = conn.CreateCommand())
@@ -101,130 +103,42 @@ namespace FinalProject
                     c.ExecuteNonQuery();
                 }
 
-                MigrasiDataLama(conn);
-                SeedMaster(conn);
-                SeedTransaksi(conn);
-            }
-        }
-
-        // Data lama dari versi sebelumnya (tabel Transaksi) disalin, tabel asli diganti nama
-        private static void MigrasiDataLama(SQLiteConnection conn)
-        {
-            int adaTabel = SkalarInt(conn, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='Transaksi'");
-            if (adaTabel == 0 || SkalarInt(conn, "SELECT COUNT(*) FROM tb_transaksi_parkir") > 0) return;
-
-            DataTable lama = new DataTable();
-            using (SQLiteCommand c = Cmd(conn, "SELECT Petugas, NoTiket, Plat, Tanggal, CheckIn, CheckOut, Jenis, Total FROM Transaksi ORDER BY Id"))
-            using (SQLiteDataAdapter da = new SQLiteDataAdapter(c))
-            {
-                da.Fill(lama);
-            }
-
-            foreach (DataRow r in lama.Rows)
-            {
-                string namaPetugas = Convert.ToString(r["Petugas"]).Trim();
-                string tiket = Convert.ToString(r["NoTiket"]).Trim();
-                string plat = Convert.ToString(r["Plat"]).Trim().ToUpper();
-                string jenis = Convert.ToString(r["Jenis"]).Trim();
-                if (plat.Length == 0 || tiket.Length == 0) continue;
-
-                string kodePetugas = null;
-                using (SQLiteCommand cek = Cmd(conn, "SELECT kode_petugas FROM tb_petugas WHERE nama_petugas=@n LIMIT 1"))
+                if (baru)
                 {
-                    Param(cek, "@n", namaPetugas);
-                    object hasil = cek.ExecuteScalar();
-                    if (hasil != null && hasil != DBNull.Value) kodePetugas = Convert.ToString(hasil);
+                    SeedMaster(conn);
+                    SeedTransaksi(conn);
                 }
-                if (kodePetugas == null)
-                {
-                    kodePetugas = "P" + (101 + lama.Rows.IndexOf(r)).ToString();
-                    using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_petugas (kode_petugas,nama_petugas,shift,status) VALUES (@k,@n,'Pagi (07:00-15:00)','Aktif')"))
-                    {
-                        Param(c, "@k", kodePetugas);
-                        Param(c, "@n", namaPetugas);
-                        c.ExecuteNonQuery();
-                    }
-                }
-
-                string kodeJenis = jenis.Equals("Motor", StringComparison.OrdinalIgnoreCase) ? "MTR" : "MBL";
-                if (SkalarInt(conn, "SELECT COUNT(*) FROM tb_jenis_kendaraan WHERE kode_jenis='" + kodeJenis + "'") == 0)
-                {
-                    using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_jenis_kendaraan (kode_jenis,nama_jenis,tarif_per_jam,kapasitas_slot,keterangan) VALUES (@k,@n,@t,@kap,'Migrasi data lama')"))
-                    {
-                        Param(c, "@k", kodeJenis);
-                        Param(c, "@n", jenis.Length > 0 ? jenis : "Mobil");
-                        Param(c, "@t", jenis.Equals("Motor", StringComparison.OrdinalIgnoreCase) ? 2000 : 5000);
-                        Param(c, "@kap", jenis.Equals("Motor", StringComparison.OrdinalIgnoreCase) ? 50 : 30);
-                        c.ExecuteNonQuery();
-                    }
-                }
-
-                using (SQLiteCommand c = Cmd(conn, "INSERT OR IGNORE INTO tb_kendaraan (plat_nomor,kode_jenis,merk_tipe,warna,status_member) VALUES (@p,@j,'-','-','Reguler')"))
-                {
-                    Param(c, "@p", plat);
-                    Param(c, "@j", kodeJenis);
-                    c.ExecuteNonQuery();
-                }
-
-                using (SQLiteCommand c = Cmd(conn,
-                    "INSERT OR IGNORE INTO tb_transaksi_parkir (no_tiket,plat_nomor,kode_petugas,tanggal,check_in,check_out,total_biaya,status_parkir) " +
-                    "VALUES (@t,@p,@k,@tg,@ci,@co,@tot,'Selesai')"))
-                {
-                    Param(c, "@t", tiket);
-                    Param(c, "@p", plat);
-                    Param(c, "@k", kodePetugas);
-                    Param(c, "@tg", Convert.ToString(r["Tanggal"]));
-                    Param(c, "@ci", Convert.ToString(r["CheckIn"]));
-                    Param(c, "@co", Convert.ToString(r["CheckOut"]));
-                    Param(c, "@tot", Convert.ToInt32(r["Total"]));
-                    c.ExecuteNonQuery();
-                }
-            }
-
-            using (SQLiteCommand c = Cmd(conn, "ALTER TABLE Transaksi RENAME TO Transaksi_lama"))
-            {
-                c.ExecuteNonQuery();
             }
         }
 
         private static void SeedMaster(SQLiteConnection conn)
         {
-            if (SkalarInt(conn, "SELECT COUNT(*) FROM tb_petugas") == 0)
+            using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_petugas (kode_petugas,nama_petugas,shift,status) VALUES " +
+                "('P001','Budi Santoso','Pagi (07:00-15:00)','Aktif')," +
+                "('P002','Siti Aminah','Siang (15:00-23:00)','Aktif')," +
+                "('P003','Agus Setiawan','Malam (23:00-07:00)','Non-Aktif')"))
             {
-                using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_petugas (kode_petugas,nama_petugas,shift,status) VALUES " +
-                    "('P001','Budi Santoso','Pagi (07:00-15:00)','Aktif')," +
-                    "('P002','Siti Aminah','Siang (15:00-23:00)','Aktif')," +
-                    "('P003','Agus Setiawan','Malam (23:00-07:00)','Non-Aktif')"))
-                {
-                    c.ExecuteNonQuery();
-                }
+                c.ExecuteNonQuery();
             }
 
-            if (SkalarInt(conn, "SELECT COUNT(*) FROM tb_jenis_kendaraan") == 0)
+            using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_jenis_kendaraan (kode_jenis,nama_jenis,tarif_per_jam,kapasitas_slot,keterangan) VALUES " +
+                "('MTR','Motor',2000,50,'Sepeda motor roda dua')," +
+                "('MBL','Mobil',5000,30,'Mobil penumpang')"))
             {
-                using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_jenis_kendaraan (kode_jenis,nama_jenis,tarif_per_jam,kapasitas_slot,keterangan) VALUES " +
-                    "('MTR','Motor',2000,50,'Sepeda motor roda dua')," +
-                    "('MBL','Mobil',5000,30,'Mobil penumpang')"))
-                {
-                    c.ExecuteNonQuery();
-                }
+                c.ExecuteNonQuery();
             }
 
-            if (SkalarInt(conn, "SELECT COUNT(*) FROM tb_kendaraan") == 0)
+            using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_kendaraan (plat_nomor,kode_jenis,merk_tipe,warna,status_member) VALUES " +
+                "('B 1234 B','MBL','Honda Brio','Merah','Reguler')," +
+                "('AB 5678 CD','MBL','Toyota Avanza','Silver','Member')," +
+                "('B 9876 XYZ','MTR','Honda Vario','Hitam','Reguler')"))
             {
-                using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_kendaraan (plat_nomor,kode_jenis,merk_tipe,warna,status_member) VALUES " +
-                    "('B 1234 B','MBL','Honda Brio','Merah','Reguler')," +
-                    "('AB 5678 CD','MBL','Toyota Avanza','Silver','Member')," +
-                    "('B 9876 XYZ','MTR','Honda Vario','Hitam','Reguler')"))
-                {
-                    c.ExecuteNonQuery();
-                }
+                c.ExecuteNonQuery();
             }
         }
 
         private static void SeedTransaksi(SQLiteConnection conn)
         {
-            if (SkalarInt(conn, "SELECT COUNT(*) FROM tb_transaksi_parkir") > 0) return;
             using (SQLiteCommand c = Cmd(conn, "INSERT INTO tb_transaksi_parkir (no_tiket,plat_nomor,kode_petugas,tanggal,check_in,check_out,total_biaya,status_parkir) VALUES " +
                 "('TKT261125080000','B 1234 B','P001','25/11/2026','08:00','12:30',25000,'Selesai')," +
                 "('TKT261126071500','B 9876 XYZ','P002','26/11/2026','07:15',NULL,0,'Parkir')"))
@@ -512,7 +426,7 @@ namespace FinalProject
             using (SQLiteConnection conn = Buka())
             using (SQLiteCommand c = Cmd(conn, SqlTransaksi +
                 "WHERE t.no_tiket LIKE @kw OR t.plat_nomor LIKE @kw OR p.nama_petugas LIKE @kw " +
-                "ORDER BY t.tanggal DESC, t.no_tiket DESC"))
+                "ORDER BY substr(t.tanggal,7,4) || substr(t.tanggal,4,2) || substr(t.tanggal,1,2) DESC, t.no_tiket DESC"))
             using (SQLiteDataAdapter da = new SQLiteDataAdapter(c))
             {
                 Param(c, "@kw", "%" + (kataKunci == null ? "" : kataKunci) + "%");
@@ -593,7 +507,7 @@ namespace FinalProject
                 "JOIN tb_petugas p ON p.kode_petugas=t.kode_petugas " +
                 "JOIN tb_kendaraan k ON k.plat_nomor=t.plat_nomor " +
                 "JOIN tb_jenis_kendaraan j ON j.kode_jenis=k.kode_jenis " +
-                "ORDER BY t.tanggal, t.no_tiket"))
+                "ORDER BY substr(t.tanggal,7,4) || substr(t.tanggal,4,2) || substr(t.tanggal,1,2), t.no_tiket"))
             using (SQLiteDataReader r = c.ExecuteReader())
             {
                 while (r.Read())
