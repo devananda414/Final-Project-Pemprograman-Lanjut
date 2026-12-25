@@ -40,7 +40,7 @@ namespace FinalProject
             btnKeluar = UI.Tombol("Keluar", GayaTombol.Garis, 716, 456, 100);
             btnKeluar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
-            UI.Pasang(this, lblJudul, lblSub, lblCari, txtCari, lblPetunjuk, lblJumlah, grid, btnTambah, btnUbah, btnHapus, btnKeluar);
+            this.Controls.AddRange(new Control[] { lblJudul, lblSub, lblCari, txtCari, lblPetunjuk, lblJumlah, grid, btnTambah, btnUbah, btnHapus, btnKeluar });
 
             if (adaCetak)
             {

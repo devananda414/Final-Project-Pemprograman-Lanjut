@@ -167,11 +167,6 @@ namespace FinalProject
             g.RowTemplate.Height = 26;
         }
 
-        public static void Pasang(Form f, params Control[] kontrol)
-        {
-            f.Controls.AddRange(kontrol);
-        }
-
         public static void Info(string pesan)
         {
             MessageBox.Show(pesan, "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information);

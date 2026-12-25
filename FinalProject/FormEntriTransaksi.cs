@@ -193,13 +193,8 @@ namespace FinalProject
                     txtCheckOut.Focus();
                     return;
                 }
-                if (txtTotal.Text.Trim().Length == 0)
-                {
-                    UI.Peringatan("Total biaya belum dapat dihitung. Periksa jam check-in dan check-out.");
-                    return;
-                }
                 t.CheckOut = txtCheckOut.Text.Trim();
-                t.Total = int.Parse(txtTotal.Text.Replace(".", "").Replace(",", ""));
+                t.Total = ctrl.HitungBiaya(t.Plat, t.CheckIn, t.CheckOut);
                 t.Status = "Selesai";
             }
             else

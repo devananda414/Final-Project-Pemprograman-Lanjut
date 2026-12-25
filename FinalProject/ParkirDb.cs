@@ -43,15 +43,6 @@ namespace FinalProject
             c.Parameters.AddWithValue(nama, nilai == null ? (object)DBNull.Value : nilai);
         }
 
-        private static int SkalarInt(SQLiteConnection conn, string sql)
-        {
-            using (SQLiteCommand c = Cmd(conn, sql))
-            {
-                object v = c.ExecuteScalar();
-                return v == null || v == DBNull.Value ? 0 : Convert.ToInt32(v);
-            }
-        }
-
         // ============================================================
         // INISIALISASI
         // ============================================================
@@ -209,26 +200,6 @@ namespace FinalProject
             }
         }
 
-        public static List<Petugas> DaftarPetugas()
-        {
-            List<Petugas> list = new List<Petugas>();
-            using (SQLiteConnection conn = Buka())
-            using (SQLiteCommand c = Cmd(conn, "SELECT kode_petugas,nama_petugas,shift,status FROM tb_petugas ORDER BY nama_petugas"))
-            using (SQLiteDataReader r = c.ExecuteReader())
-            {
-                while (r.Read())
-                {
-                    Petugas p = new Petugas();
-                    p.Kode = Convert.ToString(r["kode_petugas"]);
-                    p.Nama = Convert.ToString(r["nama_petugas"]);
-                    p.Shift = Convert.ToString(r["shift"]);
-                    p.Status = Convert.ToString(r["status"]);
-                    list.Add(p);
-                }
-            }
-            return list;
-        }
-
         // ============================================================
         // MASTER JENIS KENDARAAN
         // ============================================================
@@ -294,27 +265,6 @@ namespace FinalProject
             }
         }
 
-        public static List<JenisKendaraan> DaftarJenis()
-        {
-            List<JenisKendaraan> list = new List<JenisKendaraan>();
-            using (SQLiteConnection conn = Buka())
-            using (SQLiteCommand c = Cmd(conn, "SELECT kode_jenis,nama_jenis,tarif_per_jam,kapasitas_slot,IFNULL(keterangan,'') AS keterangan FROM tb_jenis_kendaraan ORDER BY kode_jenis"))
-            using (SQLiteDataReader r = c.ExecuteReader())
-            {
-                while (r.Read())
-                {
-                    JenisKendaraan j = new JenisKendaraan();
-                    j.Kode = Convert.ToString(r["kode_jenis"]);
-                    j.Nama = Convert.ToString(r["nama_jenis"]);
-                    j.TarifPerJam = Convert.ToInt32(r["tarif_per_jam"]);
-                    j.KapasitasSlot = Convert.ToInt32(r["kapasitas_slot"]);
-                    j.Keterangan = Convert.ToString(r["keterangan"]);
-                    list.Add(j);
-                }
-            }
-            return list;
-        }
-
         // ============================================================
         // MASTER KENDARAAN
         // ============================================================
@@ -339,8 +289,7 @@ namespace FinalProject
         {
             using (SQLiteConnection conn = Buka())
             using (SQLiteCommand c = Cmd(conn,
-                "SELECT k.plat_nomor,k.kode_jenis,j.nama_jenis,k.merk_tipe,k.warna,k.status_member " +
-                "FROM tb_kendaraan k JOIN tb_jenis_kendaraan j ON j.kode_jenis=k.kode_jenis WHERE k.plat_nomor=@p"))
+                "SELECT plat_nomor,kode_jenis,merk_tipe,warna,status_member FROM tb_kendaraan WHERE plat_nomor=@p"))
             {
                 Param(c, "@p", plat);
                 using (SQLiteDataReader r = c.ExecuteReader())
@@ -349,7 +298,6 @@ namespace FinalProject
                     Kendaraan k = new Kendaraan();
                     k.Plat = Convert.ToString(r["plat_nomor"]);
                     k.KodeJenis = Convert.ToString(r["kode_jenis"]);
-                    k.NamaJenis = Convert.ToString(r["nama_jenis"]);
                     k.Merk = Convert.ToString(r["merk_tipe"]);
                     k.Warna = Convert.ToString(r["warna"]);
                     k.StatusMember = Convert.ToString(r["status_member"]);
@@ -384,30 +332,6 @@ namespace FinalProject
             }
         }
 
-        public static List<Kendaraan> DaftarKendaraan()
-        {
-            List<Kendaraan> list = new List<Kendaraan>();
-            using (SQLiteConnection conn = Buka())
-            using (SQLiteCommand c = Cmd(conn,
-                "SELECT k.plat_nomor,k.kode_jenis,j.nama_jenis,k.merk_tipe,k.warna,k.status_member " +
-                "FROM tb_kendaraan k JOIN tb_jenis_kendaraan j ON j.kode_jenis=k.kode_jenis ORDER BY k.plat_nomor"))
-            using (SQLiteDataReader r = c.ExecuteReader())
-            {
-                while (r.Read())
-                {
-                    Kendaraan k = new Kendaraan();
-                    k.Plat = Convert.ToString(r["plat_nomor"]);
-                    k.KodeJenis = Convert.ToString(r["kode_jenis"]);
-                    k.NamaJenis = Convert.ToString(r["nama_jenis"]);
-                    k.Merk = Convert.ToString(r["merk_tipe"]);
-                    k.Warna = Convert.ToString(r["warna"]);
-                    k.StatusMember = Convert.ToString(r["status_member"]);
-                    list.Add(k);
-                }
-            }
-            return list;
-        }
-
         // ============================================================
         // TRANSAKSI PARKIR
         // ============================================================
@@ -439,7 +363,7 @@ namespace FinalProject
         {
             using (SQLiteConnection conn = Buka())
             using (SQLiteCommand c = Cmd(conn,
-                "SELECT t.no_tiket,t.plat_nomor,p.nama_petugas,t.kode_petugas,j.nama_jenis,j.tarif_per_jam," +
+                "SELECT t.no_tiket,t.plat_nomor,p.nama_petugas,t.kode_petugas,j.nama_jenis," +
                 "t.tanggal,t.check_in,IFNULL(t.check_out,'') AS check_out,t.total_biaya,t.status_parkir " +
                 "FROM tb_transaksi_parkir t " +
                 "JOIN tb_petugas p ON p.kode_petugas=t.kode_petugas " +
@@ -456,7 +380,6 @@ namespace FinalProject
                     t.NamaPetugas = Convert.ToString(r["nama_petugas"]);
                     t.KodePetugas = Convert.ToString(r["kode_petugas"]);
                     t.NamaJenis = Convert.ToString(r["nama_jenis"]);
-                    t.TarifPerJam = Convert.ToInt32(r["tarif_per_jam"]);
                     t.Tanggal = Convert.ToString(r["tanggal"]);
                     t.CheckIn = Convert.ToString(r["check_in"]);
                     t.CheckOut = Convert.ToString(r["check_out"]);
@@ -531,12 +454,21 @@ namespace FinalProject
         public static int[] Statistik()
         {
             using (SQLiteConnection conn = Buka())
+            using (SQLiteCommand c = Cmd(conn,
+                "SELECT (SELECT COUNT(*) FROM tb_petugas) AS p, " +
+                "(SELECT COUNT(*) FROM tb_jenis_kendaraan) AS j, " +
+                "(SELECT COUNT(*) FROM tb_kendaraan) AS k, " +
+                "(SELECT COUNT(*) FROM tb_transaksi_parkir) AS t"))
+            using (SQLiteDataReader r = c.ExecuteReader())
             {
                 int[] s = new int[4];
-                s[0] = SkalarInt(conn, "SELECT COUNT(*) FROM tb_petugas");
-                s[1] = SkalarInt(conn, "SELECT COUNT(*) FROM tb_jenis_kendaraan");
-                s[2] = SkalarInt(conn, "SELECT COUNT(*) FROM tb_kendaraan");
-                s[3] = SkalarInt(conn, "SELECT COUNT(*) FROM tb_transaksi_parkir");
+                if (r.Read())
+                {
+                    s[0] = Convert.ToInt32(r["p"]);
+                    s[1] = Convert.ToInt32(r["j"]);
+                    s[2] = Convert.ToInt32(r["k"]);
+                    s[3] = Convert.ToInt32(r["t"]);
+                }
                 return s;
             }
         }

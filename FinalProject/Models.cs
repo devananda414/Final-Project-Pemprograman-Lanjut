@@ -21,7 +21,6 @@ namespace FinalProject
     {
         public string Plat;
         public string KodeJenis;
-        public string NamaJenis;
         public string Merk;
         public string Warna;
         public string StatusMember;
@@ -39,6 +38,5 @@ namespace FinalProject
         public string CheckOut;
         public string Status;
         public int Total;
-        public int TarifPerJam;
     }
 }
